@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>QR-Based Attendance Generator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <style>
+        /* --- ANIMATIONS --- */
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        @keyframes floatUp { 0% { opacity: 0; transform: translateY(30px); } 100% { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.5) translateY(20px); } 70% { transform: scale(1.05) translateY(-5px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+
+        /* --- GLOBAL STYLES (Dark Glassmorphism) --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: linear-gradient(-45deg, #1e3a8a, #4c1d95, #0f766e, #3f6212); background-size: 400% 400%; animation: gradientBG 15s ease infinite; color: #1e293b; min-height: 100vh; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .container { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding: 40px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.4); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4); max-width: 550px; width: 100%; animation: floatUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .header { text-align: center; margin-bottom: 30px; padding-bottom: 20px; position: relative; }
+        .header::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 50px; height: 3px; background: linear-gradient(90deg, #4f46e5, #0ea5e9); border-radius: 3px; }
+        h1 { color: #0f172a; font-size: 1.6em; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.5px; }
+        .subtitle { color: #475569; font-size: 0.95em; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;}
+        
+        .form-row { display: flex; gap: 15px; margin-bottom: 20px; }
+        .form-group { flex: 1; text-align: left; }
+        /* Special sizing for the systematic name fields */
+        .flex-2 { flex: 2; } 
+        .flex-1 { flex: 0.8; }
+        
+        label { display: block; margin-bottom: 8px; color: #334155; font-weight: 600; font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.5px; }
+        input { width: 100%; padding: 12px 14px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 14px; background: rgba(255, 255, 255, 0.9); color: #0f172a; transition: all 0.3s ease; }
+        input:focus { outline: none; border-color: #0ea5e9; background: #ffffff; box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.15); transform: translateY(-2px); }
+        
+        .generate-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 10px; transition: all 0.3s ease; box-shadow: 0 10px 20px -10px rgba(14, 165, 233, 0.5); text-transform: uppercase; letter-spacing: 1px; }
+        .generate-btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 15px 25px -10px rgba(14, 165, 233, 0.7); }
+        .generate-btn:active:not(:disabled) { transform: translateY(1px); }
+        .generate-btn:disabled { background: #94a3b8; box-shadow: none; cursor: not-allowed; }
+        #qrResult { margin-top: 35px; display: none; text-align: center; }
+        .reveal-anim { animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        #qrCanvas { display: block; margin: 0 auto 25px; border: 4px solid #ffffff; padding: 10px; border-radius: 16px; background: white; box-shadow: 0 10px 25px rgba(0,0,0,0.1); max-width: 100%; height: auto; }
+        .action-buttons { display: flex; gap: 12px; justify-content: center; }
+        .btn { padding: 12px 20px; border: 2px solid #e2e8f0; background: #ffffff; color: #475569; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13px; transition: all 0.2s; flex: 1; }
+        .btn:hover { background: #f8fafc; border-color: #cbd5e1; transform: translateY(-2px); }
+        .btn-primary { background: #0f172a; color: white; border-color: #0f172a; }
+        .btn-primary:hover { background: #1e293b; border-color: #1e293b; color: white; }
+        #printBadgeWrapper { display: none; }
+        
+        @media (max-width: 480px) { 
+            .container { padding: 30px 20px; border-radius: 16px; } 
+            .form-row { flex-direction: column; gap: 15px; margin-bottom: 15px; } 
+            .action-buttons { flex-direction: column; } 
+        }
+
+        /* --- PRINT STYLES (ID Badge Layout) --- */
+        @media print {
+            body * { visibility: hidden; }
+            body { background: white; padding: 0; margin: 0; }
+            .container { display: none !important; }
+            #printBadgeWrapper { display: block !important; position: absolute; left: 0; top: 0; width: 100%; visibility: visible; display: flex !important; justify-content: center; padding-top: 50px; }
+            .id-card { visibility: visible; width: 2.2in; height: 3.5in; border: 2px solid #0f172a; border-radius: 10px; overflow: hidden; font-family: Arial, sans-serif; text-align: center; position: relative; }
+            .id-header { background-color: #0f172a !important; color: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 15px 0; font-size: 11px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; }
+            .id-body { visibility: visible; padding: 15px 10px; }
+            .id-name { visibility: visible; font-size: 15px; font-weight: bold; color: #0f172a; margin-bottom: 5px; line-height: 1.2;}
+            .id-org { visibility: visible; font-size: 12px; color: #0ea5e9; font-weight: bold; margin-bottom: 8px; }
+            .id-details { visibility: visible; font-size: 10px; color: #475569; margin-bottom: 2px; }
+            .id-qr-container { visibility: visible; margin-top: 15px; }
+            .id-qr { visibility: visible; width: 100px; height: 100px; }
+            .id-footer { visibility: visible; position: absolute; bottom: 10px; width: 100%; font-size: 8px; color: #94a3b8; }
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- MAIN WEB INTERFACE -->
+    <div class="container">
+        <div class="header">
+            <h1>QR-Based Attendance Generator</h1>
+            <p class="subtitle">Electives 2 Project</p>
+        </div>
+        
+        <form id="qrForm">
+            <!-- NEW SYSTEMATIC NAME FORMAT -->
+            <div class="form-row">
+                <div class="form-group flex-2">
+                    <label>Last Name</label>
+                    <input type="text" id="lastName" placeholder="e.g. Cabatic" required>
+                </div>
+                <div class="form-group flex-2">
+                    <label>First Name</label>
+                    <input type="text" id="firstName" placeholder="e.g. Jester Deo" required>
+                </div>
+                <div class="form-group flex-1">
+                    <label>M.I.</label>
+                    <input type="text" id="mi" placeholder="e.g. S" maxlength="3">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Dept / Organization</label>
+                    <input type="text" id="org" placeholder="e.g., STEM, IT, General" required>
+                </div>
+                <div class="form-group">
+                    <label>ID Number</label>
+                    <input type="text" id="id" placeholder="Optional">
+                </div>
+            </div>
+            
+            <button type="submit" class="generate-btn" id="generateBtn">Generate Secure QR</button>
+        </form>
+        
+        <div id="qrResult">
+            <canvas id="qrCanvas" width="256" height="256"></canvas>
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="printQR()">Print ID Badge</button>
+                <button class="btn" onclick="clearForm()">Clear Form</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HIDDEN PRINT TEMPLATE (ID CARD) -->
+    <div id="printBadgeWrapper">
+        <div class="id-card">
+            <div class="id-header">ENTRY CREDENTIAL</div>
+            <div class="id-body">
+                <div class="id-name" id="badgeName">John Doe</div>
+                <div class="id-org" id="badgeOrg">General</div>
+                <div class="id-details" id="badgeId">ID: N/A</div>
+                <div class="id-details" id="badgeDate" style="color:red; font-weight:bold; margin-top:4px;">Date: N/A</div>
+                
+                <div class="id-qr-container">
+                    <img id="badgeQRImage" class="id-qr" src="" alt="QR Code">
+                </div>
+            </div>
+            <div class="id-footer">Valid for Authorized Entry Today Only</div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('qrForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Collect the systematic name data
+            const lastName = document.getElementById('lastName').value.trim();
+            const firstName = document.getElementById('firstName').value.trim();
+            const mi = document.getElementById('mi').value.trim();
+            const org = document.getElementById('org').value.trim();
+            const id = document.getElementById('id').value.trim();
+            
+            if (!lastName || !firstName || !org) return;
+
+            // Combine into Database Format: "LastName, FirstName MI"
+            let databaseNameFormat = `${lastName}, ${firstName}`;
+            if (mi) {
+                databaseNameFormat += ` ${mi}`;
+            }
+            
+            const today = new Date();
+            const currentDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+            
+            // Inject the Systematic Name into the QR Code string
+            let qrDataString = `AUTH:${databaseNameFormat};${org};${id || 'N/A'};N/A;${currentDate}`;
+            
+            const canvas = document.getElementById('qrCanvas');
+            new QRious({ element: canvas, value: qrDataString, size: 256, level: 'M' });
+
+            const qrResult = document.getElementById('qrResult');
+            qrResult.style.display = 'block';
+            qrResult.classList.remove('reveal-anim');
+            void qrResult.offsetWidth; 
+            qrResult.classList.add('reveal-anim');
+            
+            setTimeout(() => { qrResult.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, 100);
+            
+            const btn = document.getElementById('generateBtn');
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Credential Ready!';
+            setTimeout(() => { btn.disabled = false; btn.textContent = originalText; }, 2500);
+        });
+        
+        function printQR() { 
+            const lastName = document.getElementById('lastName').value.trim();
+            const firstName = document.getElementById('firstName').value.trim();
+            let mi = document.getElementById('mi').value.trim();
+            
+            // Ensure MI has a period for the display badge (e.g., "S" becomes "S.")
+            if (mi && !mi.endsWith('.')) { mi += '.'; }
+
+            // Combine for the physical badge: "First M.I. Last"
+            let displayBadgeName = `${firstName} ${mi ? mi + ' ' : ''}${lastName}`;
+
+            const org = document.getElementById('org').value.trim();
+            const id = document.getElementById('id').value.trim();
+
+            const today = new Date();
+            const currentDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+            document.getElementById('badgeName').textContent = displayBadgeName;
+            document.getElementById('badgeOrg').textContent = org;
+            document.getElementById('badgeId').textContent = id ? `ID: ${id}` : '';
+            document.getElementById('badgeDate').textContent = `VALID ONLY: ${currentDate}`;
+
+            const canvas = document.getElementById('qrCanvas');
+            document.getElementById('badgeQRImage').src = canvas.toDataURL("image/png");
+
+            window.print(); 
+        }
+        
+        function clearForm() {
+            document.getElementById('qrForm').reset();
+            const qrResult = document.getElementById('qrResult');
+            qrResult.classList.remove('reveal-anim');
+            setTimeout(() => { qrResult.style.display = 'none'; }, 200);
+        }
+    </script>
+</body>
+</html>

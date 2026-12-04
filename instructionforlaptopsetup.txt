@@ -1,0 +1,85 @@
+========================================================================
+   QR-BASED ATTENDANCE CHECKER & KIOSK - LAPTOP SETUP GUIDE
+========================================================================
+
+Follow these steps on the laptop that will run the system inside the kiosk.
+
+------------------------------------------------------------------------
+STEP 1: PREREQUISITES (Check Python & Visual C++)
+------------------------------------------------------------------------
+1. Check Python:
+   - Press Windows Key + R, type 'cmd', and press Enter.
+   - Run: python --version
+   - If Python is NOT installed or command not found:
+     Download Python 3.10 or higher from https://www.python.org/
+     *** CRITICAL: During installation, CHECK the box: 
+     "Add Python to PATH" before clicking Install. ***
+
+2. Install Visual C++ Redistributable (Required by PyZbar barcode scanner):
+   - If the camera scanner crashes later, install "Visual C++ Redistributable 
+     x64" from Microsoft (vc_redist.x64.exe).
+
+------------------------------------------------------------------------
+STEP 2: INSTALL PYTHON DEPENDENCIES
+------------------------------------------------------------------------
+1. In this folder, simply double-click:
+   SETUP_LAPTOP.bat
+
+2. Let the installer finish downloading all libraries:
+   (Flask, OpenCV, PyZbar, Firebase-Admin, Werkzeug, etc.)
+3. When it says "Setup Complete! Ready for demo", press any key to close.
+
+------------------------------------------------------------------------
+STEP 3: WINDOWS & HARDWARE POWER SETTINGS (Before placing in box)
+------------------------------------------------------------------------
+1. Lid-Close Behavior (Prevents laptop from sleeping inside the box):
+   - Open Control Panel -> Power Options.
+   - Click "Choose what closing the lid does".
+   - Set "When I close the lid" to: DO NOTHING (for both On Battery and Plugged In).
+   - Click "Save changes".
+
+2. External Touchscreen & Display:
+   - Connect HDMI and the dedicated USB touch cable to the laptop.
+   - Press Windows Key + P.
+   - Select "Second screen only" (or "Duplicate").
+
+3. External Camera & Printer:
+   - Plug in the external USB camera and thermal printer.
+   - Open the Windows "Camera" app once to ensure external video works.
+   - Open "Printers & Scanners" and set the Thermal Printer as "Default Printer".
+
+------------------------------------------------------------------------
+STEP 4: NETWORK SETUP (Presentation / Defense Day)
+------------------------------------------------------------------------
+1. Turn on the designated Mobile Hotspot (ensure mobile data/internet is ON).
+2. Connect this Laptop, the Second Laptop, and the ESP32-CAM to that hotspot.
+3. Find this Laptop's IP Address:
+   - Open CMD and type: ipconfig
+   - Look for IPv4 Address (e.g., 192.168.43.15).
+
+4. Allow Dashboard connection from Laptop 2 (Run once if firewall blocks):
+   - Open CMD as Administrator.
+   - Run:
+     netsh advfirewall firewall add rule name="Flask Port 5000" dir=in action=allow protocol=TCP localport=5000
+
+5. ESP32-CAM IP Check:
+   - If the ESP32-CAM IP changes on the hotspot, update line 37 in 
+     webapp_scanner.py:
+     ESP32_CAM_URL = 'http://[YOUR_ESP32_IP]/cam-hi.jpg'
+
+STEP 5: LAUNCHING THE SYSTEM
+------------------------------------------------------------------------
+1. Double-click:
+   START_SYSTEM.bat
+   - The Flask backend runs automatically in the background.
+   - The registration kiosk opens fullscreen on the touchscreen.
+
+2. On Laptop 2 (Admin Station):
+   - Open Chrome or Edge and go to:
+     http://[LAPTOP1_IP]:5000/admin
+   - Access Credentials:
+     Enter the Admin or Superadmin passkey configured in your
+     environment variables (ADMIN_PIN and SUPERADMIN_PIN).
+
+3. To safely shut down everything after the demo:
+   - Double-click STOP_SYSTEM.bat

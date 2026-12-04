@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>NU Fairview Attendance Monitoring | Elective 3 Final Terminal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <style>
+        /* ==========================================================================
+           NATIONAL UNIVERSITY (NU) FAIRVIEW THEME
+           Palette:
+           - Deep Navy: #1E2554 (Root gradient to #2A3372)
+           - NU Royal Blue: #35408E
+           - Heritage Gold: #FFD100
+           - Dark Gold Accent: #D97706 / #B45309
+           ========================================================================== */
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes pulseGold {
+            0% { box-shadow: 0 0 0 0 rgba(255, 209, 0, 0.7); transform: scale(1); }
+            50% { box-shadow: 0 0 20px 4px rgba(255, 209, 0, 0.5); transform: scale(1.015); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 209, 0, 0.7); transform: scale(1); }
+        }
+        @keyframes pulseDot {
+            0% { box-shadow: 0 0 0 0 rgba(255, 209, 0, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(255, 209, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 209, 0, 0); }
+        }
+        @keyframes scanBeamGold {
+            0% { top: 0%; opacity: 0.8; }
+            50% { top: 96%; opacity: 1; }
+            100% { top: 0%; opacity: 0.8; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        /* STRICT NON-SCROLLING 100VH VIEWPORT & ZERO MOUSE CURSOR */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none !important;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            max-height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(-45deg, #14193d, #1E2554, #2A3372, #1b235e);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #1E2554;
+            user-select: none;
+            cursor: none !important;
+        }
+
+        /* MAIN APP WRAPPER (Strict 100vh Flexbox) */
+        .app-layout {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 16px 24px;
+            justify-content: space-between;
+        }
+
+        /* COMPACT TOP HEADER BAR WITH NU LOGO & BRANDING */
+        .top-navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 2px solid rgba(255, 209, 0, 0.4);
+            border-radius: 18px;
+            padding: 10px 20px;
+            box-shadow: 0 10px 25px -5px rgba(20, 25, 61, 0.5);
+            margin-bottom: 12px;
+            flex-shrink: 0;
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .nu-logo {
+            height: 44px;
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
+        }
+        .brand-divider {
+            width: 2px;
+            height: 38px;
+            background: linear-gradient(180deg, #35408E, #FFD100);
+            border-radius: 2px;
+        }
+        .brand-title h1 {
+            font-size: 1.25em;
+            font-weight: 900;
+            color: #1E2554;
+            letter-spacing: -0.3px;
+            line-height: 1.1;
+        }
+        .brand-title p {
+            font-size: 0.75em;
+            font-weight: 750;
+            color: #35408E;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .printer-pill {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            background: #fef2f2;
+            border: 1px solid #ef4444;
+            color: #dc2626;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .printer-pill.warning {
+            background: #fffbeb;
+            border-color: #f59e0b;
+            color: #d97706;
+        }
+
+        .departure-pill-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #1E2554 0%, #35408E 100%);
+            border: 1.5px solid #FFD100;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #FFD100;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 14px rgba(255, 209, 0, 0.25);
+        }
+        .departure-pill-btn .f2-badge {
+            background: #FFD100;
+            color: #1E2554;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 11px;
+            font-weight: 900;
+        }
+
+        /* WIDESCREEN 2-COLUMN MAIN WORKSPACE */
+        .main-workspace {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 20px;
+            flex: 1;
+            min-height: 0;
+            align-items: stretch;
+        }
+
+        /* LEFT PANEL: CAMERA & HUD */
+        .left-panel {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 2px solid rgba(53, 64, 142, 0.25);
+            border-top: 3px solid #FFD100;
+            border-radius: 20px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 20px 45px -10px rgba(15, 20, 50, 0.5);
+        }
+
+        .camera-card {
+            text-align: center;
+        }
+        .camera-container {
+            position: relative;
+            width: 100%;
+            height: 225px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #0f172a;
+            border: 3px solid #35408E;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.6);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .camera-container.captured {
+            border-color: #FFD100;
+            box-shadow: 0 0 0 4px rgba(255, 209, 0, 0.35);
+        }
+        #webcamVideo, #snapshotPreview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        #snapshotPreview { display: none; }
+
+        .cam-badge {
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 11px;
+            font-weight: 800;
+            color: #35408E;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* INTEGRATED LEFT HUD (Heritage Gold Hotkeys) */
+        .left-hud {
+            background: #1E2554;
+            border-radius: 14px;
+            padding: 10px 14px;
+            border: 1.5px solid rgba(255, 209, 0, 0.35);
+        }
+        .hud-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 11px;
+            color: #E2E8F0;
+            font-weight: 600;
+        }
+        .hud-row:last-child { margin-bottom: 0; }
+        .hud-key {
+            background: #FFD100;
+            border: 1px solid #E0A800;
+            padding: 2px 7px;
+            border-radius: 6px;
+            color: #1E2554;
+            font-family: monospace;
+            font-size: 10.5px;
+            font-weight: 900;
+        }
+
+        /* KIOSK CREDITS METADATA BADGE */
+        .kiosk-credits {
+            font-size: 0.72rem;
+            color: #8892b0;
+            opacity: 0.65;
+            letter-spacing: 0.4px;
+            text-align: center;
+            margin-top: 4px;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        /* RIGHT PANEL: SEQUENTIAL FORM & STEPPER */
+        .right-panel {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 2px solid rgba(53, 64, 142, 0.25);
+            border-top: 3px solid #FFD100;
+            border-radius: 20px;
+            padding: 22px 26px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 20px 45px -10px rgba(15, 20, 50, 0.5);
+        }
+
+        /* STEPPER PROGRESS (NU Royal Blue & Heritage Gold) */
+        .step-progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1.5px solid #E2E8F0;
+        }
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
+        }
+        .step-item.active { color: #1E2554; font-weight: 800; }
+        .step-item.done { color: #35408E; }
+        .step-circle {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #E2E8F0;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 800;
+        }
+        .step-item.active .step-circle {
+            background: #FFD100;
+            color: #1E2554;
+            box-shadow: 0 0 10px rgba(255, 209, 0, 0.6);
+            font-weight: 900;
+        }
+        .step-item.done .step-circle {
+            background: #35408E;
+            color: #FFD100;
+            font-weight: 800;
+        }
+
+        /* COMPACT CRISP FORM GROUPS */
+        .form-fields {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+            justify-content: center;
+        }
+        .form-group {
+            text-align: left;
+            position: relative;
+        }
+        label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+            color: #1E2554;
+            font-weight: 800;
+            font-size: 0.78em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .label-hint {
+            font-size: 10.5px;
+            color: #35408E;
+            font-weight: 700;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+        input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 14.5px;
+            font-weight: 600;
+            background: #ffffff;
+            color: #0f172a;
+            transition: all 0.2s ease;
+            caret-color: #35408E;
+        }
+        input:focus {
+            outline: none;
+            border-color: #35408E;
+            box-shadow: 0 0 0 3px rgba(255, 209, 0, 0.45);
+            background: #fffef5;
+        }
+        input.shake {
+            animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25) !important;
+        }
+        .validation-msg {
+            font-size: 11px;
+            color: #ef4444;
+            font-weight: 600;
+            margin-top: 3px;
+            display: none;
+        }
+
+        /* SUBMIT ACTION PROMPT (Heritage Gold Highlights) */
+        .generate-btn {
+            width: 100%;
+            padding: 13px;
+            background: #35408E;
+            color: #FFD100;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 800;
+            margin-top: 10px;
+            transition: all 0.25s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            flex-shrink: 0;
+        }
+        .generate-btn.ready {
+            background: linear-gradient(135deg, #FFD100 0%, #F59E0B 100%);
+            color: #1E2554;
+            font-weight: 900;
+            animation: pulseGold 1.8s infinite;
+            box-shadow: 0 8px 22px -4px rgba(255, 209, 0, 0.6);
+        }
+        .generate-btn.ready:focus {
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(255, 209, 0, 0.5), 0 10px 25px rgba(255, 209, 0, 0.7);
+        }
+        .generate-btn.submitting {
+            background: #1E2554 !important;
+            color: #cbd5e1 !important;
+            animation: none !important;
+        }
+        .generate-btn.success {
+            background: #35408E !important;
+            color: #FFD100 !important;
+            animation: none !important;
+        }
+
+        /* ==========================================================================
+           FULL-SCREEN POST-SUBMIT FALLBACK TAKEOVER MODAL (Centered, 280x280 QR, 12s)
+           ========================================================================== */
+        #fallbackModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(20, 25, 61, 0.96);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: 99999;
+            align-items: center;
+            justify-content: center;
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .fallback-card {
+            background: #1E2554;
+            border: 2.5px solid #FFD100;
+            border-radius: 24px;
+            padding: 24px 30px;
+            max-width: 480px;
+            width: 92%;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.8), 0 0 40px rgba(255, 209, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .fallback-badge {
+            background: rgba(255, 209, 0, 0.18);
+            border: 1.5px solid #FFD100;
+            color: #FFD100;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+        }
+        .fallback-header-text {
+            color: #FFFFFF;
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        /* 280x280 HIGH-CONTRAST QR CODE CONTAINER */
+        .qr-stage {
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 16px;
+            display: inline-block;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            margin-bottom: 12px;
+        }
+        #fallbackCanvas {
+            display: block;
+            margin: 0 auto;
+            border-radius: 8px;
+        }
+
+        .fallback-name {
+            font-size: 17px;
+            font-weight: 900;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+        .fallback-meta {
+            font-size: 12.5px;
+            color: #FFD100;
+            font-family: monospace;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        /* 12-SECOND COUNTDOWN BAR */
+        .countdown-strip {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 209, 0, 0.25);
+            border-radius: 12px;
+            padding: 10px 14px;
+            text-align: left;
+        }
+        .countdown-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+        .countdown-time-val {
+            color: #FFD100;
+            font-weight: 800;
+        }
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #35408E, #FFD100);
+            transition: width 0.1s linear;
+        }
+
+        /* ==========================================================================
+           FULLSCREEN TIME-OUT DEPARTURE SCANNER OVERLAY (F2 / TAB)
+           ========================================================================== */
+        #departureModeOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(20, 25, 61, 0.95);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 20px;
+            animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .departure-card {
+            background: #1E2554;
+            border: 2.5px solid #FFD100;
+            border-radius: 24px;
+            padding: 26px 30px;
+            max-width: 480px;
+            width: 92%;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.8), 0 0 35px rgba(255, 209, 0, 0.3);
+            position: relative;
+        }
+        .departure-viewfinder {
+            position: relative;
+            width: 260px;
+            height: 195px;
+            margin: 0 auto 16px;
+            border: 2px dashed rgba(255, 209, 0, 0.6);
+            border-radius: 16px;
+            background: rgba(15, 23, 42, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        #esp32VideoFeed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+            display: block;
+            position: relative;
+            z-index: 1;
+        }
+        .scanner-beam {
+            position: absolute;
+            left: 4%;
+            width: 92%;
+            height: 3px;
+            background: #FFD100;
+            box-shadow: 0 0 12px 2px #FFD100;
+            animation: scanBeamGold 2.2s ease-in-out infinite;
+            z-index: 5;
+            pointer-events: none;
+        }
+        .viewfinder-corner {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-color: #FFD100;
+            border-style: solid;
+            z-index: 4;
+            pointer-events: none;
+        }
+        .tl { top: 6px; left: 6px; border-width: 3px 0 0 3px; }
+        .tr { top: 6px; right: 6px; border-width: 3px 3px 0 0; }
+        .bl { bottom: 6px; left: 6px; border-width: 0 0 3px 3px; }
+        .br { bottom: 6px; right: 6px; border-width: 0 3px 3px 0; }
+
+        /* ==========================================================================
+           KIOSK TIME OUT CONFIRMATION MODAL
+           ========================================================================== */
+        #timeoutBanner {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(20, 25, 61, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 99999;
+            align-items: center;
+            justify-content: center;
+        }
+        #timeoutModalCard {
+            background: #1E2554;
+            border: 2.5px solid #FFD100;
+            border-radius: 24px;
+            padding: 28px 24px;
+            max-width: 440px;
+            width: 92%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 35px rgba(255, 209, 0, 0.3);
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+        #timeoutIconWrapper {
+            width: 64px;
+            height: 64px;
+            background: rgba(255, 209, 0, 0.15);
+            border: 2px solid #FFD100;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 28px;
+        }
+
+        /* MINIMALIST PRINT TICKET (PRINT ONLY) */
+        #printBadgeWrapper { display: none; }
+        @media print {
+            @page { size: 58mm auto; margin: 0; }
+            html, body {
+                width: 58mm !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+                overflow: hidden !important;
+            }
+            body * { display: none !important; visibility: hidden !important; }
+            #printBadgeWrapper, #printBadgeWrapper * {
+                display: block !important;
+                visibility: visible !important;
+            }
+            #printBadgeWrapper {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 54mm !important;
+                padding: 2px !important;
+                box-sizing: border-box !important;
+            }
+            .ticket {
+                width: 100% !important;
+                margin: 0 auto !important;
+                padding: 6px 2px !important;
+                border: 1px dashed #000 !important;
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+                text-align: center !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+            .ticket-header {
+                font-size: 11px !important;
+                font-weight: 900 !important;
+                letter-spacing: 0.5px !important;
+                margin-bottom: 2px !important;
+                text-transform: uppercase !important;
+            }
+            .ticket-sub {
+                font-size: 9px !important;
+                font-weight: 700 !important;
+                margin-bottom: 4px !important;
+            }
+            .ticket-qr-container {
+                display: flex !important;
+                justify-content: center !important;
+                align-items: center !important;
+                margin: 4px 0 !important;
+            }
+            .ticket-qr {
+                width: 105px !important;
+                height: 105px !important;
+                margin: 0 auto !important;
+            }
+            .ticket-name {
+                font-size: 11px !important;
+                font-weight: 800 !important;
+                text-transform: uppercase !important;
+                line-height: 1.2 !important;
+                margin-top: 4px !important;
+                word-wrap: break-word !important;
+            }
+            .ticket-id {
+                font-size: 10px !important;
+                font-weight: 600 !important;
+                margin-top: 2px !important;
+                color: #222 !important;
+            }
+            .ticket-footer {
+                font-size: 7.5px !important;
+                color: #555 !important;
+                margin-top: 5px !important;
+                font-family: monospace !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-layout">
+        <!-- COMPACT TOP NAVBAR WITH NU FAIRVIEW LOGO & BRANDING -->
+        <header class="top-navbar">
+            <div class="brand-container">
+                <img src="/static/nu_logo.png" alt="National University Fairview" class="nu-logo" />
+                <div class="brand-divider"></div>
+                <div class="brand-title">
+                    <h1>NU FAIRVIEW ATTENDANCE MONITORING</h1>
+                    <p>CAMPUS KIOSK TERMINAL • ELECTIVE 3</p>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <div id="printerStatusPill" class="printer-pill">
+                    <span>⚠️</span>
+                    <span id="printerStatusMsg">Printer Offline</span>
+                </div>
+                <div class="departure-pill-btn" onclick="toggleDepartureMode()">
+                    <span class="pulse-dot"></span>
+                    <span>Departure Scanner</span>
+                    <span class="f2-badge">[F2]</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- WIDESCREEN 2-COLUMN MAIN WORKSPACE -->
+        <main class="main-workspace">
+            <!-- LEFT COLUMN: CAMERA & HUD -->
+            <section class="left-panel">
+                <div class="camera-card">
+                    <div class="camera-container" id="cameraBox">
+                        <video id="webcamVideo" autoplay playsinline muted></video>
+                        <img id="snapshotPreview" alt="Snapshot" />
+                    </div>
+                    <div class="cam-badge" id="camStatusLabel">Live Attendee Camera</div>
+                    <canvas id="hiddenCanvas" width="320" height="240" style="display:none;"></canvas>
+                </div>
+
+                <!-- BUILT-IN KEYBOARD HUD (Heritage Gold Hotkeys) -->
+                <div class="left-hud">
+                    <div class="hud-row">
+                        <span>Advance / Confirm</span>
+                        <span class="hud-key">ENTER</span>
+                    </div>
+                    <div class="hud-row">
+                        <span>Clear / Reset Kiosk</span>
+                        <span class="hud-key">ESC</span>
+                    </div>
+                    <div class="hud-row">
+                        <span>Departure Mode</span>
+                        <span class="hud-key">F2</span>
+                    </div>
+                    <div class="hud-row">
+                        <span>Retake Attendee Photo</span>
+                        <span class="hud-key">R</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: FORM & STEPPER -->
+            <section class="right-panel">
+                <!-- STEPPER PROGRESS -->
+                <div class="step-progress">
+                    <div class="step-item active" id="stepIndicator1">
+                        <span class="step-circle">1</span>
+                        <span>Full Name</span>
+                    </div>
+                    <div class="step-item" id="stepIndicator2">
+                        <span class="step-circle">2</span>
+                        <span>Department</span>
+                    </div>
+                    <div class="step-item" id="stepIndicator3">
+                        <span class="step-circle">3</span>
+                        <span>ID No.</span>
+                    </div>
+                    <div class="step-item" id="stepIndicator4">
+                        <span class="step-circle">4</span>
+                        <span>Confirm</span>
+                    </div>
+                </div>
+
+                <!-- SEQUENTIAL FORM FIELDS -->
+                <form id="qrForm" autocomplete="off" onsubmit="return false;" class="form-fields">
+                    <!-- FIELD 1: FULL NAME -->
+                    <div class="form-group" id="groupFullName">
+                        <label for="fullName">
+                            <span>Full Name</span>
+                            <span class="label-hint">Press [ENTER] to next</span>
+                        </label>
+                        <input type="text" id="fullName" placeholder="e.g. Juan Dela Cruz" autofocus required>
+                        <div class="validation-msg" id="valMsgFullName">Please enter your full name to proceed.</div>
+                    </div>
+
+                    <!-- FIELD 2: DEPARTMENT / ORGANIZATION -->
+                    <div class="form-group" id="groupOrg">
+                        <label for="org">
+                            <span>Department / Organization</span>
+                            <span class="label-hint">Press [ENTER] to next</span>
+                        </label>
+                        <input type="text" id="org" placeholder="e.g. BSCPE / Engineering" required>
+                        <div class="validation-msg" id="valMsgOrg">Please enter your department or organization.</div>
+                    </div>
+
+                    <!-- FIELD 3: STUDENT / GUEST ID -->
+                    <div class="form-group" id="groupStudentId">
+                        <label for="studentId">
+                            <span>Student / Guest ID</span>
+                            <span class="label-hint">Press [ENTER] to snap photo</span>
+                        </label>
+                        <input type="text" id="studentId" placeholder="e.g. 2024-10023 (or Guest)">
+                        <div class="validation-msg" id="valMsgStudentId">Press [ENTER] to take photo and review.</div>
+                    </div>
+
+                    <!-- SUBMIT BUTTON PROMPT -->
+                    <button type="button" class="generate-btn" id="generateBtn">
+                        Step 1: Type Full Name &bull; Press [ENTER]
+                    </button>
+                </form>
+            </section>
+        </main>
+
+        <!-- KIOSK CREDITS METADATA BADGE -->
+        <div class="kiosk-credits">
+            <span>ELECTIVESPOGI</span> • 
+            <span>Project Lead: John Crysler Bigsot</span> | 
+            <span>K. Sarmiento</span> • 
+            <span>J. Culla</span> • 
+            <span>J. Cabatic</span> • 
+            <span>J. Bismonte</span>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         FULL-SCREEN POST-SUBMIT FALLBACK TAKEOVER MODAL (Centered, 280x280 QR, 12s)
+         ========================================================================== -->
+    <div id="fallbackModal">
+        <div class="fallback-card">
+            <div class="fallback-badge">⚠️ ACTION REQUIRED &bull; NON-TOUCH PASS</div>
+            <h2 class="fallback-header-text">PRINTER OFFLINE — PHOTOGRAPH YOUR PASS</h2>
+
+            <div class="qr-stage">
+                <canvas id="fallbackCanvas" width="280" height="280"></canvas>
+            </div>
+
+            <div class="fallback-name" id="fallbackName">JUAN DELA CRUZ</div>
+            <div class="fallback-meta" id="fallbackMeta">ID: 2024-10023 &bull; BSCPE</div>
+
+            <div class="countdown-strip">
+                <div class="countdown-meta-row">
+                    <span>✋ Hands-Free Auto-Reset Active</span>
+                    <span class="countdown-time-val" id="fallbackTimerText">Resetting in 12s...</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-bar" id="fallbackProgressBar"></div>
+                </div>
+            </div>
+            <div style="font-size: 11px; color: #FFD100; margin-top: 10px; font-weight: 700;">
+                Press [ESC] to reset immediately
+            </div>
+        </div>
+    </div>
+
+    <!-- FULLSCREEN TIME-OUT DEPARTURE SCANNER OVERLAY (F2 / TAB) -->
+    <div id="departureModeOverlay">
+        <div class="departure-card">
+            <div class="departure-pill-btn" style="margin-bottom: 12px;">
+                <span class="pulse-dot"></span>
+                <span>ESP32-CAM Departure Scanner Active</span>
+            </div>
+            <h2 style="color: #FFD100; font-size: 20px; font-weight: 800; margin-bottom: 4px;">Time-Out Departure Station</h2>
+            <p style="color: #cbd5e1; font-size: 12.5px; margin-bottom: 16px;">Present your printed QR Attendance Pass to the camera above.</p>
+
+            <div class="departure-viewfinder">
+                <img id="esp32VideoFeed" src="" alt="ESP32-CAM Live Feed" />
+                <div class="viewfinder-corner tl"></div>
+                <div class="viewfinder-corner tr"></div>
+                <div class="viewfinder-corner bl"></div>
+                <div class="viewfinder-corner br"></div>
+                <div class="scanner-beam"></div>
+            </div>
+
+            <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255, 209, 0, 0.2); padding: 10px 14px; border-radius: 12px; margin-bottom: 14px;">
+                <p style="color: #FFD100; font-size: 12.5px; font-weight: 700;">Hold pass steady ~15-25cm below scanner lens</p>
+                <p style="color: #cbd5e1; font-size: 10.5px; margin-top: 2px;">System will automatically chime and record departure.</p>
+            </div>
+
+            <div style="display: flex; justify-content: center; gap: 8px;">
+                <span class="hud-key" style="font-size: 11.5px; padding: 4px 12px;">[ESC] or [F2] Return to Registration</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- KIOSK TIME OUT CONFIRMATION MODAL -->
+    <div id="timeoutBanner">
+        <div id="timeoutModalCard">
+            <div id="timeoutIconWrapper">
+                <span id="timeoutIcon">👋</span>
+            </div>
+            <h2 id="timeoutTitle" style="color:#FFD100; font-size:22px; font-weight:800; margin-bottom:4px; letter-spacing:-0.5px;">Time Out Confirmed</h2>
+            <p id="timeoutSubtitle" style="color:#cbd5e1; font-size:11px; text-transform:uppercase; letter-spacing:1px; margin-bottom:14px;">Departure Successfully Logged</p>
+            
+            <div style="background:rgba(15,23,42,0.75); padding:14px; border-radius:14px; border:1px solid rgba(255,209,0,0.25); margin-bottom:14px;">
+                <p id="timeoutUserName" style="color:#f8fafc; font-size:17px; font-weight:800; margin-bottom:3px;"></p>
+                <p id="timeoutUserId" style="color:#FFD100; font-size:12.5px; font-family:monospace; font-weight:700;"></p>
+            </div>
+
+            <p id="timeoutTimestamp" style="color:#cbd5e1; font-size:12px; font-weight:500;"></p>
+            <span style="display:block; margin-top:10px; font-size:10.5px; color:#94a3b8;">Closing automatically &bull; Press [ESC] or [ENTER] to dismiss</span>
+        </div>
+    </div>
+
+    <!-- MINIMALIST PRINT TICKET -->
+    <div id="printBadgeWrapper">
+        <div class="ticket">
+            <div class="ticket-header">NATIONAL UNIVERSITY</div>
+            <div class="ticket-sub">NU FAIRVIEW CAMPUS</div>
+            <hr style="border: none; border-top: 1px dashed #000; margin: 3px 0;">
+            <div class="ticket-qr-container">
+                <img id="printQR" class="ticket-qr" src="" alt="Attendee QR" />
+            </div>
+            <div class="ticket-name" id="printName">NAME</div>
+            <div class="ticket-id" id="printId">ID: 000000</div>
+            <hr style="border: none; border-top: 1px dashed #000; margin: 4px 0 2px;">
+            <div class="ticket-footer" id="printTimestamp"></div>
+        </div>
+    </div>
+
+    <script>
+        const BACKEND_URL = '/register';
+
+        // --- STATE MANAGEMENT ---
+        let currentStep = 1;
+        let photoBase64 = "";
+        let videoStream = null;
+        let isSubmitting = false;
+
+        // Timers
+        let inactivityTimer = null;
+        let autoResetTimer = null;
+        let countdownInterval = null;
+        let dismissTimer = null;
+
+        // Printer monitoring & Remote Kiosk Config
+        let printerStatusReady = true;
+        let printerStatusReason = "READY";
+        let lastReloadCounter = null;
+        let kioskPhotoRequired = true;
+
+        // Element cache
+        const inputFullName = document.getElementById('fullName');
+        const inputOrg = document.getElementById('org');
+        const inputStudentId = document.getElementById('studentId');
+        const generateBtn = document.getElementById('generateBtn');
+        const webcamVideo = document.getElementById('webcamVideo');
+        const snapshotPreview = document.getElementById('snapshotPreview');
+        const cameraBox = document.getElementById('cameraBox');
+        const camStatusLabel = document.getElementById('camStatusLabel');
+        const departureOverlay = document.getElementById('departureModeOverlay');
+        const timeoutModal = document.getElementById('timeoutBanner');
+        const fallbackModal = document.getElementById('fallbackModal');
+
+        // --- AUDIO ENGINE ---
+        let audioCtx = null;
+        function getAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, type, duration, delay = 0) {
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+                gain.gain.setValueAtTime(0.12, ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + delay);
+                osc.stop(ctx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+
+        function playStepSound() { playTone(659.25, 'sine', 0.1, 0); }
+        function playSnapSound() {
+            playTone(880.00, 'sine', 0.12, 0);
+            playTone(1046.50, 'sine', 0.15, 0.08);
+        }
+        function playCheckoutSound() {
+            playTone(587.33, 'sine', 0.15, 0);
+            playTone(880.00, 'sine', 0.25, 0.12);
+        }
+        function playWarningSound() {
+            playTone(440, 'triangle', 0.15, 0);
+            playTone(440, 'triangle', 0.20, 0.16);
+        }
+        function playErrorSound() { playTone(280, 'sawtooth', 0.28, 0); }
+
+        // --- CAMERA INITIALIZATION ---
+        async function startCamera() {
+            try {
+                videoStream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" },
+                    audio: false
+                });
+                webcamVideo.srcObject = videoStream;
+            } catch (err) {
+                console.error("Camera access failed:", err);
+            }
+        }
+
+        function takeSnapshot() {
+            const canvas = document.getElementById('hiddenCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(webcamVideo, 0, 0, canvas.width, canvas.height);
+            photoBase64 = canvas.toDataURL('image/jpeg', 0.7);
+
+            snapshotPreview.src = photoBase64;
+            snapshotPreview.style.display = 'block';
+            webcamVideo.style.display = 'none';
+            cameraBox.classList.add('captured');
+            camStatusLabel.textContent = "✅ Attendee Photo Captured";
+            camStatusLabel.style.color = "#FFD100";
+            playSnapSound();
+        }
+
+        function retakeSnapshot() {
+            photoBase64 = "";
+            snapshotPreview.style.display = 'none';
+            webcamVideo.style.display = 'block';
+            cameraBox.classList.remove('captured');
+            camStatusLabel.textContent = "Live Attendee Camera";
+            camStatusLabel.style.color = "#35408E";
+        }
+
+        // --- INACTIVITY TIMER (30 SECONDS) ---
+        function resetInactivityTimer() {
+            if (inactivityTimer) {
+                clearTimeout(inactivityTimer);
+                inactivityTimer = null;
+            }
+
+            const hasData = inputFullName.value.trim() !== '' ||
+                            inputOrg.value.trim() !== '' ||
+                            inputStudentId.value.trim() !== '' ||
+                            photoBase64 !== '';
+
+            if (hasData && !isSubmitting) {
+                inactivityTimer = setTimeout(() => {
+                    resetAll();
+                }, 30000);
+            }
+        }
+
+        // --- STEPPER & FOCUS CONTROL ---
+        function updateStepUI() {
+            for (let i = 1; i <= 4; i++) {
+                const el = document.getElementById(`stepIndicator${i}`);
+                if (el) {
+                    el.classList.remove('active', 'done');
+                    if (i < currentStep) el.classList.add('done');
+                    else if (i === currentStep) el.classList.add('active');
+                }
+            }
+
+            if (currentStep === 1) {
+                generateBtn.className = 'generate-btn';
+                generateBtn.textContent = 'Step 1: Type Full Name & Press [ENTER]';
+                inputFullName.focus();
+            } else if (currentStep === 2) {
+                generateBtn.className = 'generate-btn';
+                generateBtn.textContent = 'Step 2: Type Dept / Org & Press [ENTER]';
+                inputOrg.focus();
+            } else if (currentStep === 3) {
+                generateBtn.className = 'generate-btn';
+                generateBtn.textContent = 'Step 3: Type ID No. & Press [ENTER] to Snap Photo';
+                inputStudentId.focus();
+            } else if (currentStep === 4) {
+                generateBtn.className = 'generate-btn ready';
+                generateBtn.textContent = '✅ Press [ENTER] to Submit & Print (or [R] to Retake)';
+                generateBtn.focus();
+            }
+        }
+
+        function triggerFieldShake(inputEl, msgEl) {
+            inputEl.classList.add('shake');
+            if (msgEl) msgEl.style.display = 'block';
+            playWarningSound();
+            setTimeout(() => {
+                inputEl.classList.remove('shake');
+            }, 500);
+        }
+
+        function advanceFromFullName() {
+            const val = inputFullName.value.trim();
+            const msgEl = document.getElementById('valMsgFullName');
+            if (!val) {
+                triggerFieldShake(inputFullName, msgEl);
+                inputFullName.focus();
+                return;
+            }
+            if (msgEl) msgEl.style.display = 'none';
+            currentStep = 2;
+            playStepSound();
+            updateStepUI();
+        }
+
+        function advanceFromOrg() {
+            const val = inputOrg.value.trim();
+            const msgEl = document.getElementById('valMsgOrg');
+            if (!val) {
+                triggerFieldShake(inputOrg, msgEl);
+                inputOrg.focus();
+                return;
+            }
+            if (msgEl) msgEl.style.display = 'none';
+            currentStep = 3;
+            playStepSound();
+            updateStepUI();
+        }
+
+        function advanceFromStudentId() {
+            if (kioskPhotoRequired) {
+                takeSnapshot();
+            }
+            currentStep = 4;
+            updateStepUI();
+        }
+
+        // --- SUBMISSION & FULLSCREEN MODAL TAKEOVER ---
+        async function submitRegistration() {
+            if (isSubmitting) return;
+
+            const fullNameVal = inputFullName.value.trim();
+            const orgVal = inputOrg.value.trim();
+            const studentIdVal = inputStudentId.value.trim();
+
+            if (!fullNameVal) { currentStep = 1; updateStepUI(); return; }
+            if (!orgVal) { currentStep = 2; updateStepUI(); return; }
+            if (kioskPhotoRequired && !photoBase64) { takeSnapshot(); }
+
+            isSubmitting = true;
+            generateBtn.className = 'generate-btn submitting';
+            generateBtn.textContent = 'Saving to Database & Verifying...';
+
+            const nameParts = fullNameVal.split(/\s+/);
+            let firstName = fullNameVal;
+            let lastName = "";
+            if (nameParts.length > 1) {
+                firstName = nameParts.slice(0, -1).join(" ");
+                lastName = nameParts[nameParts.length - 1];
+            }
+
+            const payload = {
+                first_name: firstName,
+                last_name: lastName,
+                mi: "",
+                org: orgVal,
+                student_id: studentIdVal,
+                photo_b64: photoBase64
+            };
+
+            try {
+                const response = await fetch(BACKEND_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server returned HTTP ${response.status}`);
+                }
+
+                const result = await response.json();
+                if (!result.success) {
+                    throw new Error(result.error || 'Registration failed');
+                }
+
+                const recordId = result.record_id;
+                const isPrinterAvailable = (result.printer_ready !== undefined) ? result.printer_ready : printerStatusReady;
+
+                let fullDisplayName = `${firstName} ${lastName}`.trim();
+                let displayId = studentIdVal ? `ID: ${studentIdVal}` : orgVal;
+                let displayTimestamp = new Date().toLocaleString();
+
+                if (autoResetTimer) clearTimeout(autoResetTimer);
+                if (countdownInterval) clearInterval(countdownInterval);
+
+                if (!isPrinterAvailable) {
+                    // =========================================================================
+                    // FULL-SCREEN POST-SUBMIT FALLBACK TAKEOVER MODAL (280x280 QR, 12s COUNTDOWN)
+                    // =========================================================================
+                    const canvas = document.getElementById('fallbackCanvas');
+                    new QRious({
+                        element: canvas,
+                        value: recordId,
+                        size: 280,
+                        level: 'L'
+                    });
+
+                    document.getElementById('fallbackName').textContent = fullDisplayName;
+                    document.getElementById('fallbackMeta').textContent = `${displayId} \u2022 ${displayTimestamp}`;
+
+                    fallbackModal.style.display = 'flex';
+                    playWarningSound();
+
+                    let totalSeconds = 12;
+                    let startTime = Date.now();
+                    let totalDurationMs = totalSeconds * 1000;
+                    const timerText = document.getElementById('fallbackTimerText');
+                    const progressBar = document.getElementById('fallbackProgressBar');
+
+                    timerText.textContent = `Resetting in ${totalSeconds}s...`;
+                    progressBar.style.width = '100%';
+
+                    countdownInterval = setInterval(() => {
+                        let elapsed = Date.now() - startTime;
+                        let remainingMs = Math.max(0, totalDurationMs - elapsed);
+                        let currentSeconds = Math.ceil(remainingMs / 1000);
+                        let percent = (remainingMs / totalDurationMs) * 100;
+
+                        progressBar.style.width = `${percent}%`;
+                        timerText.textContent = `Resetting in ${currentSeconds}s...`;
+
+                        if (remainingMs <= 0) {
+                            clearInterval(countdownInterval);
+                            countdownInterval = null;
+                            closeFallbackModal();
+                            resetAll();
+                        }
+                    }, 100);
+
+                } else {
+                    // === STANDARD OPERATION: THERMAL TICKET PRINTING (3.5s) ===
+                    const printCanvas = document.createElement('canvas');
+                    new QRious({ element: printCanvas, value: recordId, size: 220, level: 'L' });
+                    document.getElementById('printName').textContent = fullDisplayName;
+                    document.getElementById('printId').textContent = displayId;
+                    document.getElementById('printTimestamp').textContent = displayTimestamp;
+                    document.getElementById('printQR').src = printCanvas.toDataURL("image/png");
+
+                    generateBtn.className = 'generate-btn success';
+                    let countdown = 3;
+                    generateBtn.innerHTML = `✅ Registration Successful! Printing Pass...<br><span style="font-size:11px; font-weight:700; opacity:0.95;">Ready for next attendee in <b>${countdown}</b>s</span>`;
+
+                    countdownInterval = setInterval(() => {
+                        countdown--;
+                        if (countdown > 0) {
+                            generateBtn.innerHTML = `✅ Registration Successful! Printing Pass...<br><span style="font-size:11px; font-weight:700; opacity:0.95;">Ready for next attendee in <b>${countdown}</b>s</span>`;
+                        } else {
+                            clearInterval(countdownInterval);
+                            countdownInterval = null;
+                        }
+                    }, 1000);
+
+                    autoResetTimer = setTimeout(() => {
+                        resetAll();
+                    }, 3500);
+                }
+
+            } catch (err) {
+                console.error("Submission error:", err);
+                playErrorSound();
+                generateBtn.className = 'generate-btn';
+                generateBtn.style.background = '#ef4444';
+                generateBtn.innerHTML = `❌ Error: ${err.message}<br><span style="font-size:11px;">Press [ESC] to reset or [ENTER] to retry</span>`;
+                isSubmitting = false;
+            }
+        }
+
+        function closeFallbackModal() {
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+            if (fallbackModal) fallbackModal.style.display = 'none';
+        }
+
+        // --- FULL RESET (ESCAPE KEY & AUTO-TIMEOUT) ---
+        function resetAll() {
+            if (autoResetTimer) {
+                clearTimeout(autoResetTimer);
+                autoResetTimer = null;
+            }
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+            if (inactivityTimer) {
+                clearTimeout(inactivityTimer);
+                inactivityTimer = null;
+            }
+
+            isSubmitting = false;
+            currentStep = 1;
+
+            document.getElementById('qrForm').reset();
+            retakeSnapshot();
+
+            closeFallbackModal();
+            closeDepartureMode();
+
+            if (timeoutModal) timeoutModal.style.display = 'none';
+            if (dismissTimer) {
+                clearTimeout(dismissTimer);
+                dismissTimer = null;
+            }
+
+            document.querySelectorAll('.validation-msg').forEach(el => el.style.display = 'none');
+
+            generateBtn.style.background = '';
+            generateBtn.innerHTML = 'Step 1: Type Full Name &bull; Press [ENTER]';
+            updateStepUI();
+
+            inputFullName.focus();
+        }
+
+        // --- TIME-OUT DEPARTURE OVERLAY (F2 / TAB) & STREAM CONTROL ---
+        function openDepartureMode() {
+            const streamImg = document.getElementById('esp32VideoFeed');
+            if (streamImg) streamImg.src = '/video_feed';
+            if (departureOverlay) departureOverlay.style.display = 'flex';
+            playStepSound();
+        }
+
+        function closeDepartureMode() {
+            const streamImg = document.getElementById('esp32VideoFeed');
+            if (streamImg) streamImg.src = '';
+            if (departureOverlay) departureOverlay.style.display = 'none';
+            updateStepUI();
+        }
+
+        function toggleDepartureMode() {
+            if (departureOverlay && departureOverlay.style.display === 'flex') {
+                closeDepartureMode();
+            } else {
+                openDepartureMode();
+            }
+        }
+
+        function closeTimeoutModal() {
+            if (timeoutModal) timeoutModal.style.display = 'none';
+            if (dismissTimer) {
+                clearTimeout(dismissTimer);
+                dismissTimer = null;
+            }
+            if (currentStep === 1) inputFullName.focus();
+        }
+
+        // --- GLOBAL KEYBOARD-ONLY EVENT DISPATCHER ---
+        document.addEventListener('keydown', function(e) {
+            getAudioContext();
+            resetInactivityTimer();
+
+            // 1. ESCAPE: Universal instant reset & dismiss
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                resetAll();
+                return;
+            }
+
+            // 2. F2: Toggle Departure Scanner Mode
+            if (e.key === 'F2') {
+                e.preventDefault();
+                toggleDepartureMode();
+                return;
+            }
+
+            // 3. TAB: Toggle Departure Mode if outside inputs or overlay open
+            if (e.key === 'Tab' && departureOverlay.style.display === 'flex') {
+                e.preventDefault();
+                toggleDepartureMode();
+                return;
+            }
+
+            // If Fallback Modal is open, Enter or Space dismisses and resets
+            if (fallbackModal && fallbackModal.style.display === 'flex') {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    closeFallbackModal();
+                    resetAll();
+                    return;
+                }
+            }
+
+            // If Time-Out Modal is showing, dismiss on Enter or Space
+            if (timeoutModal && timeoutModal.style.display === 'flex') {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    closeTimeoutModal();
+                    return;
+                }
+            }
+
+            // If Departure Overlay is open, Enter toggles back
+            if (departureOverlay && departureOverlay.style.display === 'flex') {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    toggleDepartureMode();
+                    return;
+                }
+            }
+
+            // 4. 'R' or 'r': Retake photo if in Step 4
+            if ((e.key === 'r' || e.key === 'R') && currentStep === 4 && !isSubmitting) {
+                const activeEl = document.activeElement;
+                if (!activeEl || activeEl.tagName !== 'INPUT') {
+                    e.preventDefault();
+                    retakeSnapshot();
+                    currentStep = 3;
+                    updateStepUI();
+                    return;
+                }
+            }
+
+            // 5. ENTER KEY: Sequential Progression
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (isSubmitting) return;
+
+                if (currentStep === 1) {
+                    advanceFromFullName();
+                } else if (currentStep === 2) {
+                    advanceFromOrg();
+                } else if (currentStep === 3) {
+                    advanceFromStudentId();
+                } else if (currentStep === 4) {
+                    submitRegistration();
+                }
+            }
+        });
+
+        document.addEventListener('input', resetInactivityTimer);
+
+        // Keep keyboard focus trapped on active element
+        window.addEventListener('click', () => {
+            if (fallbackModal && fallbackModal.style.display === 'flex') return;
+            if (departureOverlay && departureOverlay.style.display === 'flex') return;
+            if (timeoutModal && timeoutModal.style.display === 'flex') return;
+            if (currentStep === 1) inputFullName.focus();
+            else if (currentStep === 2) inputOrg.focus();
+            else if (currentStep === 3) inputStudentId.focus();
+            else if (currentStep === 4) generateBtn.focus();
+        });
+
+        // --- REAL-TIME KIOSK CONFIG & PRINTER STATUS MONITORING ---
+        async function pollPrinterStatus() {
+            try {
+                const res = await fetch('/api/kiosk_config');
+                const data = await res.json();
+
+                // 1. Remote Kiosk Reload Signal
+                if (lastReloadCounter === null) {
+                    lastReloadCounter = data.reload_counter || 0;
+                } else if (typeof data.reload_counter === 'number' && data.reload_counter > lastReloadCounter) {
+                    console.log("Remote reload triggered by Superadmin...");
+                    window.location.reload();
+                    return;
+                }
+
+                // 2. Photo Requirement Flag
+                if (typeof data.photo_required === 'boolean') {
+                    kioskPhotoRequired = data.photo_required;
+                }
+
+                // 3. Printer Readiness
+                printerStatusReady = !!data.printer_ready;
+                printerStatusReason = data.printer_reason || (data.printer_ready ? 'READY' : 'OFFLINE');
+
+                const pill = document.getElementById('printerStatusPill');
+                const msg = document.getElementById('printerStatusMsg');
+
+                if (!printerStatusReady) {
+                    pill.style.display = 'inline-flex';
+                    if (printerStatusReason === 'OUT_OF_PAPER') {
+                        pill.className = 'printer-pill warning';
+                        msg.textContent = 'Printer Out of Paper';
+                    } else if (printerStatusReason === 'DISABLED BY SUPERADMIN') {
+                        pill.className = 'printer-pill warning';
+                        msg.textContent = 'Printer Disabled (Remote)';
+                    } else {
+                        pill.className = 'printer-pill';
+                        msg.textContent = 'Printer Offline';
+                    }
+                } else {
+                    pill.style.display = 'none';
+                }
+            } catch (e) {}
+        }
+        pollPrinterStatus();
+        setInterval(pollPrinterStatus, 4000);
+
+        // --- POLLING FOR ESP32-CAM DEPARTURE SCAN EVENTS ---
+        setInterval(async () => {
+            try {
+                const res = await fetch('/api/latest_timeout');
+                const data = await res.json();
+                if (data && data.event) {
+                    const evt = data.event;
+                    const card = document.getElementById('timeoutModalCard');
+                    const iconWrapper = document.getElementById('timeoutIconWrapper');
+                    const icon = document.getElementById('timeoutIcon');
+                    const title = document.getElementById('timeoutTitle');
+                    const subtitle = document.getElementById('timeoutSubtitle');
+                    const userName = document.getElementById('timeoutUserName');
+                    const userId = document.getElementById('timeoutUserId');
+                    const timestamp = document.getElementById('timeoutTimestamp');
+
+                    if (dismissTimer) {
+                        clearTimeout(dismissTimer);
+                        dismissTimer = null;
+                    }
+
+                    if (evt.status === 'already') {
+                        card.style.borderColor = '#FFD100';
+                        card.style.boxShadow = '0 20px 50px rgba(0,0,0,0.6), 0 0 35px rgba(255, 209, 0, 0.35)';
+                        iconWrapper.style.background = 'rgba(255, 209, 0, 0.18)';
+                        iconWrapper.style.borderColor = '#FFD100';
+                        icon.innerText = '⚠️';
+                        title.style.color = '#FFD100';
+                        title.innerText = 'Already Timed Out';
+                        subtitle.innerText = 'Departure Previously Recorded';
+                        userName.innerText = evt.name;
+                        userId.innerText = evt.id && evt.id !== '-' ? `ID: ${evt.id}` : '';
+                        timestamp.innerText = `Original Checkout: ${evt.time_out}`;
+                        playWarningSound();
+                    } else if (evt.status === 'not_found') {
+                        card.style.borderColor = '#ef4444';
+                        card.style.boxShadow = '0 20px 50px rgba(0,0,0,0.6), 0 0 30px rgba(239,68,68,0.3)';
+                        iconWrapper.style.background = 'rgba(239,68,68,0.15)';
+                        iconWrapper.style.borderColor = '#ef4444';
+                        icon.innerText = '❌';
+                        title.style.color = '#f87171';
+                        title.innerText = 'QR Not Recognized';
+                        subtitle.innerText = 'Unregistered Ticket';
+                        userName.innerText = evt.name || 'Unknown Code';
+                        userId.innerText = evt.id ? `Code: ${evt.id}` : '';
+                        timestamp.innerText = 'Please register at this kiosk first';
+                        playErrorSound();
+                    } else {
+                        card.style.borderColor = '#FFD100';
+                        card.style.boxShadow = '0 20px 50px rgba(0,0,0,0.6), 0 0 35px rgba(255, 209, 0, 0.35)';
+                        iconWrapper.style.background = 'rgba(255, 209, 0, 0.18)';
+                        iconWrapper.style.borderColor = '#FFD100';
+                        icon.innerText = '👋';
+                        title.style.color = '#FFD100';
+                        title.innerText = 'Time Out Confirmed';
+                        subtitle.innerText = 'Departure Successfully Logged';
+                        userName.innerText = evt.name;
+                        userId.innerText = evt.id && evt.id !== '-' ? `ID: ${evt.id}` : '';
+                        timestamp.innerText = `Checked Out: ${evt.time_out}`;
+                        playCheckoutSound();
+                    }
+
+                    closeDepartureMode();
+                    timeoutModal.style.display = 'flex';
+
+                    if (fallbackModal.style.display === 'flex') {
+                        closeFallbackModal();
+                        resetAll();
+                    }
+
+                    dismissTimer = setTimeout(() => {
+                        timeoutModal.style.display = 'none';
+                        dismissTimer = null;
+                        if (currentStep === 1) inputFullName.focus();
+                    }, 4500);
+                }
+            } catch (err) {}
+        }, 1000);
+
+        // --- PAGE BOOTSTRAP ---
+        window.addEventListener('DOMContentLoaded', () => {
+            startCamera();
+            updateStepUI();
+            inputFullName.focus();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NU Fairview Admin Terminal | Passcode Gate</title>
+    <style>
+        :root {
+            --nu-navy: #1E2554;
+            --nu-navy-dark: #12183A;
+            --nu-royal: #35408E;
+            --nu-gold: #FFD100;
+            --nu-gold-hover: #F0C400;
+            --text-main: #FFFFFF;
+            --text-dim: #94A3B8;
+            --danger: #EF4444;
+            --success: #10B981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: radial-gradient(circle at top, #2A3372 0%, #1E2554 50%, #12183A 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text-main);
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 380px;
+            background: rgba(14, 19, 48, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 209, 0, 0.25);
+            border-radius: 24px;
+            padding: 32px 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(53, 64, 142, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .logo-wrap {
+            margin-bottom: 16px;
+        }
+
+        .logo-img {
+            width: 72px;
+            height: 72px;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: var(--nu-gold);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-bottom: 24px;
+        }
+
+        /* PIN Dots */
+        .pin-display {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            min-height: 24px;
+        }
+
+        .pin-dot {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: transparent;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .pin-dot.filled {
+            background: var(--nu-gold);
+            border-color: var(--nu-gold);
+            box-shadow: 0 0 12px rgba(255, 209, 0, 0.7);
+            transform: scale(1.15);
+        }
+
+        /* Keypad Grid */
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .key-btn {
+            height: 60px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(53, 64, 142, 0.25);
+            color: #FFFFFF;
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.15s ease;
+        }
+
+        .key-btn:active {
+            background: var(--nu-gold);
+            color: var(--nu-navy-dark);
+            transform: scale(0.94);
+            box-shadow: 0 0 15px rgba(255, 209, 0, 0.5);
+        }
+
+        .key-btn.action-btn {
+            font-size: 18px;
+            color: var(--nu-gold);
+            background: rgba(255, 209, 0, 0.08);
+            border-color: rgba(255, 209, 0, 0.2);
+        }
+
+        .key-btn.action-btn:active {
+            background: var(--nu-gold);
+            color: var(--nu-navy-dark);
+        }
+
+        /* Feedback Toast */
+        .feedback-msg {
+            font-size: 13px;
+            font-weight: 600;
+            min-height: 20px;
+            margin-bottom: 12px;
+            transition: opacity 0.2s;
+        }
+
+        .feedback-msg.error {
+            color: #F87171;
+            animation: shake 0.4s ease;
+        }
+
+        .feedback-msg.success {
+            color: #34D399;
+        }
+
+        /* Info hint */
+        .pass-hint {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px dashed rgba(255, 255, 255, 0.15);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 11px;
+            color: var(--text-dim);
+            letter-spacing: 0.3px;
+        }
+
+        .pass-hint strong {
+            color: var(--nu-gold);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card" id="cardContainer">
+        <div class="logo-wrap">
+            <img src="/static/nu_logo.png" alt="NU Logo" class="logo-img" onerror="this.style.display='none'">
+        </div>
+        
+        <h1 class="brand-title">NU FAIRVIEW</h1>
+        <p class="subtitle">Mobile Admin Terminal</p>
+
+        <!-- PIN Dots Display -->
+        <div class="pin-display">
+            <div class="pin-dot" id="dot0"></div>
+            <div class="pin-dot" id="dot1"></div>
+            <div class="pin-dot" id="dot2"></div>
+            <div class="pin-dot" id="dot3"></div>
+        </div>
+
+        <div class="feedback-msg" id="feedbackMsg">Enter 4-digit PIN Passcode</div>
+
+        <!-- Touch Keypad -->
+        <div class="keypad">
+            <button class="key-btn" onclick="pressKey('1')">1</button>
+            <button class="key-btn" onclick="pressKey('2')">2</button>
+            <button class="key-btn" onclick="pressKey('3')">3</button>
+            
+            <button class="key-btn" onclick="pressKey('4')">4</button>
+            <button class="key-btn" onclick="pressKey('5')">5</button>
+            <button class="key-btn" onclick="pressKey('6')">6</button>
+            
+            <button class="key-btn" onclick="pressKey('7')">7</button>
+            <button class="key-btn" onclick="pressKey('8')">8</button>
+            <button class="key-btn" onclick="pressKey('9')">9</button>
+            
+            <button class="key-btn action-btn" onclick="clearPin()">⌫</button>
+            <button class="key-btn" onclick="pressKey('0')">0</button>
+            <button class="key-btn action-btn" onclick="submitPin()">➔</button>
+        </div>
+
+        <div class="pass-hint">
+            <span>🛡️ Staff: <strong>1234</strong> &nbsp;|&nbsp; Superadmin: <strong>9999</strong></span>
+        </div>
+    </div>
+
+    <script>
+        let enteredPin = "";
+        const maxLen = 4;
+        const dots = [
+            document.getElementById('dot0'),
+            document.getElementById('dot1'),
+            document.getElementById('dot2'),
+            document.getElementById('dot3')
+        ];
+        const feedbackMsg = document.getElementById('feedbackMsg');
+        const cardContainer = document.getElementById('cardContainer');
+        let isSubmitting = false;
+
+        function updateDots() {
+            for (let i = 0; i < maxLen; i++) {
+                if (i < enteredPin.length) {
+                    dots[i].classList.add('filled');
+                } else {
+                    dots[i].classList.remove('filled');
+                }
+            }
+        }
+
+        function pressKey(val) {
+            if (isSubmitting) return;
+            if (enteredPin.length < maxLen) {
+                enteredPin += val;
+                updateDots();
+                feedbackMsg.className = "feedback-msg";
+                feedbackMsg.textContent = "Entering PIN...";
+
+                if (enteredPin.length === maxLen) {
+                    // Auto submit when 4 digits reached
+                    setTimeout(submitPin, 150);
+                }
+            }
+        }
+
+        function clearPin() {
+            if (isSubmitting) return;
+            if (enteredPin.length > 0) {
+                enteredPin = enteredPin.slice(0, -1);
+                updateDots();
+                feedbackMsg.className = "feedback-msg";
+                feedbackMsg.textContent = enteredPin.length === 0 ? "Enter 4-digit PIN Passcode" : "Entering PIN...";
+            }
+        }
+
+        async function submitPin() {
+            if (isSubmitting || enteredPin.length === 0) return;
+            isSubmitting = true;
+            feedbackMsg.className = "feedback-msg";
+            feedbackMsg.textContent = "Verifying Passcode...";
+
+            try {
+                const res = await fetch('/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pin: enteredPin })
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    feedbackMsg.className = "feedback-msg success";
+                    feedbackMsg.textContent = `Access Granted (${data.role.toUpperCase()})`;
+                    setTimeout(() => {
+                        window.location.href = data.redirect || '/admin';
+                    }, 400);
+                } else {
+                    triggerError(data.error || "Incorrect Passcode");
+                }
+            } catch (err) {
+                triggerError("Connection error. Try again.");
+            }
+        }
+
+        function triggerError(msg) {
+            feedbackMsg.className = "feedback-msg error";
+            feedbackMsg.textContent = msg;
+            cardContainer.style.animation = "none";
+            void cardContainer.offsetWidth; // trigger reflow
+            cardContainer.style.animation = "shake 0.4s ease";
+            
+            setTimeout(() => {
+                enteredPin = "";
+                updateDots();
+                isSubmitting = false;
+            }, 500);
+        }
+
+        // Support physical keyboard
+        window.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') {
+                pressKey(e.key);
+            } else if (e.key === 'Backspace') {
+                clearPin();
+            } else if (e.key === 'Enter') {
+                submitPin();
+            } else if (e.key === 'Escape') {
+                enteredPin = "";
+                updateDots();
+            }
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,23 @@
+# Secrets - NEVER commit
+serviceAccountKey.json
+*.env
+.env*
+secrets.h
+sketch_may9a/secrets.h
+
+# Local-only seeding script with hardcoded demo passwords (unused by the app)
+admnspradmn.py
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+warning sign electrical.jpg
