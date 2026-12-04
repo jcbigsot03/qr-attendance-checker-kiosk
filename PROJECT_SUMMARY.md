@@ -1,5 +1,5 @@
-# Kiosk Attendance Monitoring System
-### NU Fairview — Elective 2 Capstone Project
+# Qr Based Attendance Based Monitoring System
+### NU Fairview — Electives Project
 **Developed by:** ELECTIVESPOGI  
 *Bigsot | Sarmiento | Culla | Cabatic | Bismonte*
 
