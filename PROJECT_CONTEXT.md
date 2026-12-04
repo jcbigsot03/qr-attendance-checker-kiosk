@@ -1,4 +1,4 @@
-# Elective 2: Kiosk Attendance System
+# Electives : Qr Based Attendance Monitoring System
 - Hardware: 11.6" non-touch display, POS-58 thermal printer ("QR GENERATOR RECEIPT"), USB NFC Reader (MIFARE Classic 1K), ESP32-CAM.
 - Backend: Python Flask (`webapp_scanner.py`), Firestore database, `thermal_printer.py`.
 - System Workflow: Streamlined single-mode attendance terminal for schools, offices, seminars, and events.
