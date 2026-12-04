@@ -1,4 +1,4 @@
-# QR Attendance Checker Kiosk
+# QR Based Attendance Monitoring System
 
 A self-service attendance kiosk for schools, offices, seminars and events.
 Attendees register at the kiosk, get a printed QR attendance slip, and scan it
